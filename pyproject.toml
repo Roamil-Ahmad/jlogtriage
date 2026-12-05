@@ -35,8 +35,8 @@ classifiers = [
 dependencies = []
 
 [project.urls]
-Homepage = "https://github.com/OWNER/jlogtriage"
-Issues = "https://github.com/OWNER/jlogtriage/issues"
+Homepage = "https://github.com/Roamil-Ahmad/jlogtriage"
+Issues = "https://github.com/Roamil-Ahmad/jlogtriage/issues"
 
 [project.scripts]
 jlogtriage = "jlogtriage.cli:main"

@@ -64,7 +64,7 @@ Before any report, lines are redacted for `password=`, JDBC passwords, `Authoriz
 Requires **Python 3.11+**. Stdlib only — no third-party dependencies.
 
 ```bash
-git clone https://github.com/OWNER/jlogtriage.git
+git clone https://github.com/Roamil-Ahmad/jlogtriage.git
 cd jlogtriage
 pip install -e .
 ```
