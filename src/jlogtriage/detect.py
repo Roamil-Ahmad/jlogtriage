@@ -1,11 +1,11 @@
-"""Detectors: exception fingerprints, timeouts, HikariCP, deploy failures."""
+"""Detectors: exceptions, timeouts, HikariCP, deploy, JVM, SSL, Spring, watchlist."""
 
 from __future__ import annotations
 
 import re
 from collections import Counter
 from dataclasses import dataclass, field
-from typing import Iterable
+from typing import Iterable, Sequence
 
 from jlogtriage.parse import LogEvent
 
@@ -48,6 +48,41 @@ _DEPLOY = re.compile(
     r"Deployment.*failed"
 )
 
+_OOM_GC = re.compile(
+    r"(?i)OutOfMemoryError|java\.lang\.OutOfMemoryError|"
+    r"GC overhead limit exceeded|"
+    r"Java heap space|"
+    r"Metaspace|"
+    r"unable to create new native thread|"
+    r"humongous allocation|"
+    r"Full GC \(Allocation Failure\)|"
+    r"to-space exhausted"
+)
+
+_SSL = re.compile(
+    r"(?i)SSLHandshakeException|PKIX path building failed|"
+    r"sun\.security\.validator\.ValidatorException|"
+    r"javax\.net\.ssl\.SSLException|"
+    r"handshake_failure|"
+    r"certificate_unknown|"
+    r"No name matching .* found|"
+    r"unable to find valid certification path"
+)
+
+_REJECTED = re.compile(
+    r"(?i)RejectedExecutionException|"
+    r"Task .* rejected from|"
+    r"ThreadPoolExecutor.*rejected"
+)
+
+_SPRING_FAIL = re.compile(
+    r"(?i)APPLICATION FAILED TO START|"
+    r"Error starting ApplicationContext|"
+    r"Failed to configure a DataSource|"
+    r"Web server failed to start|"
+    r"The Tomcat connector configured to listen on port .* failed to start"
+)
+
 _SEVERE_LEVELS = frozenset({"ERROR", "SEVERE", "FATAL"})
 
 
@@ -86,6 +121,7 @@ class TriageResult:
     level_counts: Counter[str] = field(default_factory=Counter)
     issues: dict[str, IssueBucket] = field(default_factory=dict)
     has_fail_signal: bool = False
+    label: str = ""
 
     def sorted_issues(self, top: int | None = None) -> list[IssueBucket]:
         items = sorted(self.issues.values(), key=lambda b: (-b.count, b.fingerprint))
@@ -93,11 +129,44 @@ class TriageResult:
             return items[:top]
         return items
 
+    def merge_from(self, other: TriageResult) -> None:
+        """Merge another result into this one (for follow mode)."""
+        self.total_events += other.total_events
+        self.level_counts.update(other.level_counts)
+        self.has_fail_signal = self.has_fail_signal or other.has_fail_signal
+        for key, bucket in other.issues.items():
+            existing = self.issues.get(key)
+            if existing is None:
+                self.issues[key] = IssueBucket(
+                    kind=bucket.kind,
+                    fingerprint=bucket.fingerprint,
+                    count=bucket.count,
+                    first_seen=bucket.first_seen,
+                    last_seen=bucket.last_seen,
+                    sample=bucket.sample,
+                    pool_name=bucket.pool_name,
+                    sources=Counter(bucket.sources),
+                )
+            else:
+                existing.count += bucket.count
+                if bucket.first_seen and (
+                    existing.first_seen is None or bucket.first_seen < existing.first_seen
+                ):
+                    existing.first_seen = bucket.first_seen
+                if bucket.last_seen and (
+                    existing.last_seen is None or bucket.last_seen > existing.last_seen
+                ):
+                    existing.last_seen = bucket.last_seen
+                if not existing.sample and bucket.sample:
+                    existing.sample = bucket.sample
+                if bucket.pool_name and not existing.pool_name:
+                    existing.pool_name = bucket.pool_name
+                existing.sources.update(bucket.sources)
+
 
 def _exception_fingerprint(event: LogEvent) -> str | None:
     cls: str | None = None
     msg_snip = ""
-    # Prefer the deepest "Caused by" (root cause); else the first exception header.
     for line in event.lines:
         stripped = line.strip()
         m = _EXCEPTION_HEADER.match(stripped)
@@ -148,9 +217,16 @@ def _ensure(
     bucket.bump(event)
 
 
-def analyze(events: Iterable[LogEvent]) -> TriageResult:
+def analyze(
+    events: Iterable[LogEvent],
+    *,
+    patterns: Sequence[str] | None = None,
+) -> TriageResult:
     """Run all detectors over *events* and return a TriageResult."""
     result = TriageResult()
+    compiled: list[re.Pattern[str]] = []
+    for pat in patterns or ():
+        compiled.append(re.compile(pat, re.IGNORECASE))
 
     for event in events:
         result.total_events += 1
@@ -167,7 +243,6 @@ def analyze(events: Iterable[LogEvent]) -> TriageResult:
 
         if _TIMEOUT.search(text):
             result.has_fail_signal = True
-            label = "timeout"
             m = _TIMEOUT.search(text)
             assert m is not None
             _ensure(result, "timeout", m.group(0), event)
@@ -178,7 +253,7 @@ def analyze(events: Iterable[LogEvent]) -> TriageResult:
             pm = _HIKARI_POOL.search(text)
             if pm:
                 pool = pm.group(1)
-            label = f"HikariCP pool issue"
+            label = "HikariCP pool issue"
             if pool:
                 label = f"HikariCP pool issue ({pool})"
             _ensure(result, "hikaricp", label, event, pool_name=pool)
@@ -189,7 +264,35 @@ def analyze(events: Iterable[LogEvent]) -> TriageResult:
             assert dm is not None
             _ensure(result, "deploy", dm.group(0)[:120], event)
 
-        # Count severe lines that never produced an exception fingerprint
+        if _OOM_GC.search(text):
+            result.has_fail_signal = True
+            om = _OOM_GC.search(text)
+            assert om is not None
+            _ensure(result, "jvm", om.group(0)[:120], event)
+
+        if _SSL.search(text):
+            result.has_fail_signal = True
+            sm = _SSL.search(text)
+            assert sm is not None
+            _ensure(result, "ssl", sm.group(0)[:120], event)
+
+        if _REJECTED.search(text):
+            result.has_fail_signal = True
+            rm = _REJECTED.search(text)
+            assert rm is not None
+            _ensure(result, "threadpool", rm.group(0)[:120], event)
+
+        if _SPRING_FAIL.search(text):
+            result.has_fail_signal = True
+            sp = _SPRING_FAIL.search(text)
+            assert sp is not None
+            _ensure(result, "spring", sp.group(0)[:120], event)
+
+        for cre in compiled:
+            wm = cre.search(text)
+            if wm:
+                _ensure(result, "watchlist", wm.group(0)[:120], event)
+
         if event.level in _SEVERE_LEVELS and not fp:
             snip = re.sub(r"\d+", "N", event.message)[:100]
             _ensure(result, "error", snip or event.level, event)

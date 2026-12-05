@@ -1,0 +1,26 @@
+2026-12-05 13:00:01.000 ERROR [main] org.springframework.boot.SpringApplication - Application run failed
+org.springframework.context.ApplicationContextException: Error starting ApplicationContext
+Caused by: org.springframework.boot.web.server.WebServerException: Unable to start embedded Tomcat
+2026-12-05 13:00:02.000 ERROR [main] o.s.b.d.LoggingFailureAnalysisReporter -
+
+***************************
+APPLICATION FAILED TO START
+***************************
+
+Description:
+
+Web server failed to start. Port 8080 was already in use.
+
+2026-12-05 13:10:00.100 ERROR [http-nio-8080-exec-2] com.example.client.ApiClient - upstream TLS failed
+javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
+	at java.base/sun.security.ssl.Alert.createSSLException(Alert.java:131)
+	at com.example.client.ApiClient.call(ApiClient.java:44)
+2026-12-05 13:20:00.000 ERROR [http-nio-8080-exec-9] com.example.worker.JobRunner - pool saturated
+java.util.concurrent.RejectedExecutionException: Task com.example.worker.Job@1 rejected from java.util.concurrent.ThreadPoolExecutor@2
+	at java.base/java.util.concurrent.ThreadPoolExecutor$AbortPolicy.rejectedExecution(ThreadPoolExecutor.java:2081)
+	at com.example.worker.JobRunner.submit(JobRunner.java:19)
+2026-12-05 13:30:00.000 ERROR [main] com.example.App - fatal
+java.lang.OutOfMemoryError: Java heap space
+	at com.example.App.cache(App.java:90)
+2026-12-05 13:31:00.000 WARN  [GC] - Full GC (Allocation Failure) 8191M->8191M
+2026-12-05 13:40:00.000 INFO  [http-nio-8080-exec-1] com.example.pay.FonePayBridge - debit started for txn=ABC

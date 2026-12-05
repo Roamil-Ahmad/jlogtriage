@@ -4,12 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "jlogtriage"
-version = "0.1.0"
-description = "Triage Tomcat, WildFly/JBoss, and Java app logs: group exceptions, flag HikariCP pool timeouts, redact secrets."
+version = "0.2.0"
+description = "Triage Tomcat, WildFly/JBoss, and Java app logs: group exceptions, flag HikariCP/JVM/SSL issues, HTML reports, live follow."
 readme = "README.md"
-license = { text = "MIT" }
+license = "MIT"
 requires-python = ">=3.11"
-authors = [{ name = "jlogtriage contributors" }]
+authors = [
+  { name = "Romail Ahmad", email = "42746005+Roamil-Ahmad@users.noreply.github.com" },
+]
 keywords = [
   "java",
   "logs",
@@ -19,13 +21,14 @@ keywords = [
   "hikaricp",
   "triage",
   "devops",
+  "ssl",
+  "oom",
 ]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Environment :: Console",
   "Intended Audience :: Developers",
   "Intended Audience :: System Administrators",
-  "License :: OSI Approved :: MIT License",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
@@ -37,6 +40,8 @@ dependencies = []
 [project.urls]
 Homepage = "https://github.com/Roamil-Ahmad/jlogtriage"
 Issues = "https://github.com/Roamil-Ahmad/jlogtriage/issues"
+Repository = "https://github.com/Roamil-Ahmad/jlogtriage"
+Changelog = "https://github.com/Roamil-Ahmad/jlogtriage/releases"
 
 [project.scripts]
 jlogtriage = "jlogtriage.cli:main"
