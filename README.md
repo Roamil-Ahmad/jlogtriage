@@ -2,6 +2,8 @@
 
 **Triage Tomcat, WildFly/JBoss, and Java application logs in seconds.**
 
+![jlogtriage demo](assets/jlogtriage-demo.gif)
+
 Point it at `catalina.out`, `server.log`, or an app log and get a grouped report of exceptions, timeouts, HikariCP pool exhaustion, JVM/OOM, SSL handshake failures, Spring Boot startup failures, and deploy errors — with secrets redacted.
 
 This tool is for **application logs** (Java / Spring / Tomcat / WildFly), not OS syslog.
