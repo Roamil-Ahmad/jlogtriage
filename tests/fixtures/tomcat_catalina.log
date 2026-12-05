@@ -1,0 +1,13 @@
+05-Dec-2026 10:15:01.123 INFO [main] org.apache.catalina.startup.Catalina.start Server startup in [4123] milliseconds
+2026-12-05 10:16:22.401 ERROR [http-nio-8080-exec-3] com.example.app.PaymentServlet.doPost Payment failed
+java.net.SocketTimeoutException: Read timed out
+	at java.base/sun.nio.ch.NioSocketImpl.timedRead(NioSocketImpl.java:283)
+	at com.example.app.PaymentClient.call(PaymentClient.java:88)
+	at com.example.app.PaymentServlet.doPost(PaymentServlet.java:54)
+2026-12-05 10:16:25.010 ERROR [http-nio-8080-exec-7] com.example.app.PaymentServlet.doPost Payment failed
+java.net.SocketTimeoutException: Read timed out
+	at java.base/sun.nio.ch.NioSocketImpl.timedRead(NioSocketImpl.java:283)
+	at com.example.app.PaymentClient.call(PaymentClient.java:88)
+	at com.example.app.PaymentServlet.doPost(PaymentServlet.java:54)
+2026-12-05 10:17:00.500 INFO [main] org.apache.catalina.core.StandardContext.startInternal FAIL - Application at context path [/demo] could not be started
+2026-12-05 10:18:11.200 WARN [http-nio-8080-exec-1] com.example.app.AuthFilter check Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.fake

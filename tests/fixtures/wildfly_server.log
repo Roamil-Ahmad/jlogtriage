@@ -1,0 +1,9 @@
+[2026-12-05 11:00:01,001] INFO  [org.jboss.as] (Controller Boot Thread) WFLYSRV0025: WildFly Full 26.1.0.Final starting
+[2026-12-05 11:01:10,220] ERROR [org.jboss.as.server.deployment] (MSC service thread 1-2) WFLYSRV0021: Deploying sample.war failed
+org.jboss.msc.service.StartException in service jboss.deployment.unit."sample.war".POST_MODULE: Failed
+	at org.jboss.as.server.deployment.DeploymentUnitPhaseService.start(DeploymentUnitPhaseService.java:189)
+	at com.example.module.Boot.install(Boot.java:41)
+[2026-12-05 11:02:00,000] ERROR [stderr] (default task-1) java.lang.NullPointerException: Cannot invoke method
+[2026-12-05 11:02:00,001] ERROR [stderr] (default task-1) 	at com.example.module.OrderService.place(OrderService.java:77)
+[2026-12-05 11:02:00,002] ERROR [stderr] (default task-1) 	at com.example.module.OrderResource.create(OrderResource.java:33)
+[2026-12-05 11:05:00,500] ERROR [org.jboss.as.controller.management-operation] DEPLOYMENTS IN ERROR: Deployment "bad.war" is in error state

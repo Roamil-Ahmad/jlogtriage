@@ -1,0 +1,11 @@
+2026-12-05 12:00:01.100 INFO  [main] com.zaxxer.hikari.HikariDataSource - HikariPool-springHikariCP2 - Starting...
+2026-12-05 12:05:30.500 ERROR [http-nio-8080-exec-12] com.example.repo.TxnRepository - DB borrow failed password=SuperSecret123 jdbcUrl=jdbc:postgresql://db:5432/app?user=app&password=dbpass
+com.zaxxer.hikari.pool.HikariPool$PoolInitializationException: Failed
+Caused by: java.sql.SQLTransientConnectionException: HikariPool-springHikariCP2 - Connection is not available, request timed out after 30000ms.
+	at com.zaxxer.hikari.pool.HikariPool.createTimeoutException(HikariPool.java:696)
+	at com.example.repo.TxnRepository.save(TxnRepository.java:102)
+2026-12-05 12:05:45.100 WARN  [HikariPool-springHikariCP2 housekeeper] com.zaxxer.hikari.pool.ProxyLeakTask - Connection leak detection triggered for com.example.repo.TxnRepository, stack trace follows
+2026-12-05 12:06:00.000 ERROR [http-nio-8080-exec-15] com.example.repo.TxnRepository - again
+java.sql.SQLTransientConnectionException: HikariPool-springHikariCP2 - Connection is not available, request timed out after 30000ms.
+	at com.zaxxer.hikari.pool.HikariPool.createTimeoutException(HikariPool.java:696)
+	at com.example.repo.TxnRepository.save(TxnRepository.java:102)
